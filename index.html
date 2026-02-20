@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow Product Roadmap</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(to bottom right, #f8fafc, #e2e8f0);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            color: #64748b;
+        }
+        .quarter-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .quarter-header {
+            padding: 1.5rem 2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        .quarter-header:hover {
+            background: #f8fafc;
+        }
+        .quarter-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .quarter-title h2 {
+            font-size: 1.5rem;
+            color: #1e293b;
+        }
+        .quarter-title span {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+        .quarter-stats {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .stat-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .stat-completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .stat-progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .quarter-content {
+            padding: 0 2rem 1.5rem 2rem;
+            display: none;
+        }
+        .quarter-content.expanded {
+            display: block;
+        }
+        .item-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: box-shadow 0.2s;
+        }
+        .item-card:hover {
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .item-info {
+            flex: 1;
+        }
+        .item-title-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .item-title-row h3 {
+            font-size: 1.125rem;
+            color: #1e293b;
+        }
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .priority-blocker { background: #dc2626; color: white; }
+        .priority-critical { background: #ef4444; color: white; }
+        .priority-high { background: #f97316; color: white; }
+        .priority-medium { background: #eab308; color: white; }
+        .priority-low { background: #3b82f6; color: white; }
+        .dependency-standalone { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .dependency-prerequisite { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+        .item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .status-select {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+        .status-select:focus {
+            outline: 2px solid #3b82f6;
+        }
+        .btn-delete {
+            padding: 0.5rem;
+            background: transparent;
+            border: none;
+            color: #dc2626;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .btn-delete:hover {
+            background: #fee2e2;
+        }
+        .item-details {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 4px;
+            display: none;
+        }
+        .item-details.expanded {
+            display: block;
+        }
+        .detail-row {
+            margin-bottom: 1rem;
+        }
+        .detail-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+        }
+        .detail-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+        .detail-input:focus {
+            outline: 2px solid #3b82f6;
+        }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        textarea.detail-input {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .chevron {
+            display: inline-block;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid #64748b;
+            margin-right: 0.5rem;
+            transition: transform 0.2s;
+        }
+        .chevron.right {
+            transform: rotate(-90deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>TaskFlow Product Roadmap</h1>
+            <p>2026 Development Plan • Last updated: <span id="date"></span></p>
+        </div>
+        <div id="roadmap"></div>
+    </div>
+
+    <script>
+        // Set current date
+        document.getElementById('date').textContent = new Date().toLocaleDateString();
+
+        // Initial data
+        const roadmapData = {
+            quarters: [
+                {
+                    id: 'q1-2026',
+                    name: 'Q1 2026',
+                    items: [
+                        { id: '1', title: 'Drug Testing', status: 'coding', priority: 'blocker', dependency: 'standalone', description: '', targetDate: '' },
+                        { id: '2', title: 'Worker Portal', status: 'testing', priority: 'critical', dependency: 'standalone', description: '', targetDate: '' },
+                        { id: '3', title: 'Hammertech Integration', status: 'grooming', priority: 'high', dependency: 'standalone', description: '', targetDate: '' },
+                        { id: '4', title: 'Background Screening', status: 'writing-requirements', priority: 'critical', dependency: 'standalone', description: '', targetDate: '' },
+                        { id: '5', title: 'Worker Profile Data + Consent Form Upgrade', status: 'estimating', priority: 'high', dependency: 'standalone', description: '', targetDate: '' },
+                        { id: '6', title: 'Facial Recognition', status: 'r&d', priority: 'medium', dependency: 'standalone', description: '', targetDate: '' }
+                    ]
+                },
+                {
+                    id: 'q2-2026',
+                    name: 'Q2 2026',
+                    items: []
+                }
+            ]
+        };
+
+        const statusLabels = {
+            'r&d': 'R&D',
+            'writing-requirements': 'Writing Requirements',
+            'grooming': 'Grooming',
+            'estimating': 'Estimating',
+            'coding': 'Coding',
+            'testing': 'Testing',
+            'release-prep': 'Release Prep',
+            'completed': 'Completed'
+        };
+
+        const priorityLabels = {
+            'blocker': 'Blocker',
+            'critical': 'Critical',
+            'high': 'High',
+            'medium': 'Medium',
+            'low': 'Low'
+        };
+
+        const dependencyLabels = {
+            'standalone': 'Standalone',
+            'prerequisite': 'Prerequisite'
+        };
+
+        function render() {
+            const container = document.getElementById('roadmap');
+            container.innerHTML = '';
+
+            roadmapData.quarters.forEach(quarter => {
+                const quarterCard = document.createElement('div');
+                quarterCard.className = 'quarter-card';
+                
+                const completed = quarter.items.filter(i => i.status === 'completed').length;
+                const inProgress = quarter.items.length - completed;
+
+                quarterCard.innerHTML = `
+                    <div class="quarter-header" onclick="toggleQuarter('${quarter.id}')">
+                        <div class="quarter-title">
+                            <span class="chevron right" id="chevron-${quarter.id}"></span>
+                            <h2>${quarter.name}</h2>
+                            <span>${quarter.items.length} items</span>
+                        </div>
+                        <div class="quarter-stats">
+                            <span class="stat-badge stat-completed">${completed} completed</span>
+                            <span class="stat-badge stat-progress">${inProgress} in progress</span>
+                        </div>
+                    </div>
+                    <div class="quarter-content expanded" id="content-${quarter.id}">
+                        ${quarter.items.map(item => `
+                            <div class="item-card" id="card-${item.id}">
+                                <div class="item-header" onclick="toggleItem(event, '${item.id}')">
+                                    <div class="item-info">
+                                        <div class="item-title-row">
+                                            <span class="chevron right" id="item-chevron-${item.id}"></span>
+                                            <h3>${item.title}</h3>
+                                            <span class="badge priority-${item.priority}">${priorityLabels[item.priority]}</span>
+                                            <span class="badge dependency-${item.dependency}">${dependencyLabels[item.dependency]}</span>
+                                            ${item.targetDate ? `<span class="badge" style="background:#e2e8f0;color:#475569">Target: ${item.targetDate}</span>` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="item-actions">
+                                        <select class="status-select" value="${item.status}" onchange="updateStatus(event, '${quarter.id}', '${item.id}')">
+                                            <option value="r&d">R&D</option>
+                                            <option value="writing-requirements">Writing Requirements</option>
+                                            <option value="grooming">Grooming</option>
+                                            <option value="estimating">Estimating</option>
+                                            <option value="coding">Coding</option>
+                                            <option value="testing">Testing</option>
+                                            <option value="release-prep">Release Prep</option>
+                                            <option value="completed">Completed</option>
+                                        </select>
+                                        <button class="btn-delete" onclick="deleteItem(event, '${quarter.id}', '${item.id}')">🗑️</button>
+                                    </div>
+                                </div>
+                                <div class="item-details" id="details-${item.id}">
+                                    <div class="detail-row">
+                                        <div class="detail-label">Description</div>
+                                        <textarea class="detail-input" placeholder="Enter description..." onchange="updateField('${quarter.id}', '${item.id}', 'description', this.value)">${item.description || ''}</textarea>
+                                    </div>
+                                    <div class="detail-grid">
+                                        <div class="detail-row">
+                                            <div class="detail-label">Priority</div>
+                                            <select class="detail-input" onchange="updateField('${quarter.id}', '${item.id}', 'priority', this.value)">
+                                                <option value="blocker" ${item.priority === 'blocker' ? 'selected' : ''}>Blocker</option>
+                                                <option value="critical" ${item.priority === 'critical' ? 'selected' : ''}>Critical</option>
+                                                <option value="high" ${item.priority === 'high' ? 'selected' : ''}>High</option>
+                                                <option value="medium" ${item.priority === 'medium' ? 'selected' : ''}>Medium</option>
+                                                <option value="low" ${item.priority === 'low' ? 'selected' : ''}>Low</option>
+                                            </select>
+                                        </div>
+                                        <div class="detail-row">
+                                            <div class="detail-label">Dependency</div>
+                                            <select class="detail-input" onchange="updateField('${quarter.id}', '${item.id}', 'dependency', this.value)">
+                                                <option value="standalone" ${item.dependency === 'standalone' ? 'selected' : ''}>Standalone</option>
+                                                <option value="prerequisite" ${item.dependency === 'prerequisite' ? 'selected' : ''}>Prerequisite</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="detail-row">
+                                        <div class="detail-label">Target Date</div>
+                                        <input type="date" class="detail-input" value="${item.targetDate || ''}" onchange="updateField('${quarter.id}', '${item.id}', 'targetDate', this.value)">
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                container.appendChild(quarterCard);
+            });
+        }
+
+        function toggleQuarter(quarterId) {
+            const content = document.getElementById(`content-${quarterId}`);
+            const chevron = document.getElementById(`chevron-${quarterId}`);
+            content.classList.toggle('expanded');
+            chevron.classList.toggle('right');
+        }
+
+        function toggleItem(event, itemId) {
+            // Don't toggle if clicking on interactive elements
+            if (event.target.tagName === 'SELECT' || 
+                event.target.tagName === 'BUTTON' || 
+                event.target.tagName === 'TEXTAREA' ||
+                event.target.tagName === 'INPUT') {
+                return;
+            }
+            event.stopPropagation();
+            const details = document.getElementById(`details-${itemId}`);
+            const chevron = document.getElementById(`item-chevron-${itemId}`);
+            details.classList.toggle('expanded');
+            chevron.classList.toggle('right');
+        }
+
+        function updateStatus(event, quarterId, itemId) {
+            event.stopPropagation();
+            const quarter = roadmapData.quarters.find(q => q.id === quarterId);
+            const item = quarter.items.find(i => i.id === itemId);
+            item.status = event.target.value;
+            render();
+        }
+
+        function updateField(quarterId, itemId, field, value) {
+            const quarter = roadmapData.quarters.find(q => q.id === quarterId);
+            const item = quarter.items.find(i => i.id === itemId);
+            item[field] = value;
+            render();
+        }
+
+        function deleteItem(event, quarterId, itemId) {
+            event.stopPropagation();
+            if (confirm('Delete this item?')) {
+                const quarter = roadmapData.quarters.find(q => q.id === quarterId);
+                quarter.items = quarter.items.filter(i => i.id !== itemId);
+                render();
+            }
+        }
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
